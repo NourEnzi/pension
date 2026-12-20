@@ -1,269 +1,254 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حاسبة التقاعد الأردنية - محاكاة مسودة التعديلات المقترحة (v3.7.0)</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-55PRQZF3');</script>
+    <title>حاسبة التقاعد الأردنية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="استخدم حاسبة التقاعد والضمان الاجتماعي المجانية لمعرفة شروط التقاعد المبكر وتقاعد الشيخوخة. قم بحساب راتب التقاعد للقطاع الخاص، ومقارنة وضعك بين قانون الضمان الساري لعام 2014 ومسودة التعديلات المقترحة، وحساب تعويض الدفعة الواحدة.">
+    <meta name="keywords" content="حاسبة التقاعد, حاسبة الضمان الاجتماعي, حاسبة الضمان الاجتماعي الأردني, التقاعد المبكر, تقاعد الشيخوخة, حساب راتب التقاعد للقطاع الخاص, قانون التقاعد الجديد للقطاع الخاص, مثال على احتساب راتب التقاعد الشيخوخة, تعديلات الضمان الاجتماعي, قانون الضمان الأردني, تعويض الدفعة الواحدة, حسبة التقاعد, مسودة الضمان">
+    <meta name="author" content="Nour Eddin Alsawalmeh">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0e8a43">
+
+    <meta property="og:title" content="حاسبة التقاعد الأردنية">
+    <meta property="og:description" content="أداة سريعة ومجانية لمحاكاة شروط التقاعد ومقارنتها مع مسودة التعديلات المقترحة. جربها الآن.">
+    <meta property="og:type" content="website">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HYLW3T6M72"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-HYLW3T6M72');
+    </script>
+
+    <!-- استدعاء مكتبة الرسوم البيانية Chart.js ومكتبة التصدير PDF -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f4c3a">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-55PRQZF3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-<div class="container" id="report-content">
-    <header class="app-header">
-        <h1>حاسبة التقاعد الأردنية</h1>
-        <p class="subtitle">(محاكاة لمسودة التعديلات المقترحة)</p>
-    </header>
+    <main class="calculator-section" id="report-content">
+        <h2>حاسبة التقاعد الأردنية<br><span style="font-size: 16px; color: var(--text-muted); font-weight: normal;">(محاكاة لمسودة التعديلات المقترحة)</span></h2>
 
-    <div class="disclaimer-box" role="alert">
-        <span class="disclaimer-icon">⚠️</span>
-        <div>
-            <strong>تنويه هام:</strong> هذه الأداة هي نموذج "تجريبي واسترشادي" فقط، تم برمجتها بناءً على مسودة التعديلات الحديثة المقترحة لقانون الضمان الاجتماعي وسقوف عام 2026. النتائج الصادرة عنها هي لغايات التقييم الأولي ولا تعتبر سنداً قانونياً.
+        <div class="disclaimer-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div><strong>تنويه هام:</strong> هذه الأداة هي نموذج "تجريبي واسترشادي" فقط، تم برمجتها بناءً على مسودة التعديلات الحديثة المقترحة لقانون الضمان الاجتماعي وسقوف عام 2026. النتائج الصادرة عنها هي لغايات التقييم الأولي ولا تعتبر سنداً قانونياً.</div>
         </div>
-    </div>
 
-    <form id="pension-form" class="calculator-card" novalidate>
-        <div class="form-grid">
-            <!-- تاريخ الميلاد -->
-            <div class="form-group">
-                <label class="form-label">تاريخ الميلاد (الشهر والسنة):</label>
-                <div class="date-inputs">
-                    <select id="birth-month" class="form-control" aria-label="شهر الميلاد">
-                        <option value="" disabled selected>الشهر</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                    </select>
-                    <select id="birth-year" class="form-control" aria-label="سنة الميلاد">
-                        <option value="" disabled selected>السنة</option>
-                    </select>
+        <form id="pension-form" novalidate>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>تاريخ الميلاد (الشهر والسنة):</label>
+                    <div class="date-selectors">
+                        <select id="birth-month" aria-label="شهر الميلاد"><option value="" disabled selected>الشهر</option></select>
+                        <select id="birth-year" aria-label="سنة الميلاد"><option value="" disabled selected>السنة</option></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ التعيين للاشتراك المتصل:</label>
+                    <div class="date-selectors">
+                        <select id="app-month" aria-label="شهر التعيين"><option value="">الشهر</option></select>
+                        <select id="app-year" aria-label="سنة التعيين"><option value="">السنة</option></select>
+                    </div>
+                    <span id="app-date-hint" class="optional-note">(اختياري: اتركه فارغاً للقطاع الخاص المتقطع أو التقدير اليدوي)</span>
                 </div>
             </div>
 
-            <!-- تاريخ التعيين للاشتراك المتصل -->
-            <div class="form-group">
-                <label class="form-label">تاريخ التعيين للاشتراك المتصل:</label>
-                <div class="date-inputs">
-                    <select id="app-month" class="form-control" aria-label="شهر التعيين">
-                        <option value="" selected>الشهر</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                    </select>
-                    <select id="app-year" class="form-control" aria-label="سنة التعيين">
-                        <option value="" selected>السنة</option>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="gender">الجنس:</label>
+                    <select id="gender">
+                        <option value="male" selected>ذكر</option>
+                        <option value="female">أنثى</option>
                     </select>
                 </div>
-                <small id="app-date-hint" class="field-hint">(اختياري: اتركه فارغاً للقطاع الخاص المتقطع أو التقدير اليدوي)</small>
+                <div class="form-group">
+                    <label for="target-age-or-year">العمر المستهدف أو سنة التقاعد المتوقعة:</label>
+                    <input type="number" id="target-age-or-year" placeholder="أدخل العمر (مثال 50) أو السنة (مثال 2039)" min="18" max="2100">
+                </div>
             </div>
 
-            <!-- الجنس -->
-            <div class="form-group">
-                <label for="gender" class="form-label">الجنس:</label>
-                <select id="gender" class="form-control">
-                    <option value="male" selected>ذكر</option>
-                    <option value="female">أنثى</option>
-                </select>
+            <div class="form-row">
+                <div class="form-group" id="contributions-group">
+                    <label for="total-contributions" id="contributions-label">رصيد الاشتراكات المتوقع بنهاية الخدمة (بالأشهر):</label>
+                    <input type="number" id="total-contributions" placeholder="تُحسب تلقائياً أو أدخلها يدوياً" min="0" max="900">
+                    <span id="contributions-hint" class="optional-note">يُحسب تلقائياً عند إدخال تاريخ التعيين، أو يُدخل يدوياً للاشتراك المتقطع/غير المتصل.</span>
+                </div>
+                <div class="form-group">
+                    <label for="avg-salary">متوسط الراتب الشهري الخاضع للاقتطاع (بالدينار):</label>
+                    <input type="number" id="avg-salary" placeholder="مثال: 600" min="0" max="50000" step="0.01">
+                </div>
             </div>
 
-            <!-- العمر المستهدف أو سنة التقاعد المتوقعة -->
-            <div class="form-group">
-                <label for="target-age-or-year" class="form-label">العمر المستهدف أو سنة التقاعد المتوقعة:</label>
-                <input type="number" id="target-age-or-year" class="form-control" placeholder="مثال: 60 أو 2039" min="18" max="2100">
+            <label class="checkbox-container">
+                <input type="checkbox" id="is-hazardous">
+                أعمل في مهنة من المهن الخطرة المعتمدة
+            </label>
+
+            <button type="submit" id="submit-btn" class="calc-btn">استخراج التقرير الشامل</button>
+        </form>
+
+        <div class="result-section hidden" id="results-section" aria-live="polite">
+            <div class="info-header" id="summary-banner"></div>
+            <div class="predictive-box" id="predictive-summary-box"></div>
+
+            <div class="comparison-grid">
+                <div class="law-column">
+                    <h3>وفقاً لمسودة التعديلات المقترحة</h3>
+                    <div id="draft-cards"></div>
+                </div>
+                <div class="law-column">
+                    <h3>وفقاً للقانون الساري (2014)</h3>
+                    <div id="current-cards"></div>
+                </div>
             </div>
 
-            <!-- رصيد الاشتراكات المتوقع بنهاية الخدمة / السنة المرجعية -->
-            <div class="form-group" id="contributions-group">
-                <label for="total-contributions" class="form-label" id="contributions-label">رصيد الاشتراكات المتوقع بنهاية الخدمة (بالأشهر):</label>
-                <input type="number" id="total-contributions" class="form-control" placeholder="مثال: 300" min="0" max="900">
-                <small id="contributions-hint" class="field-hint">يُحسب تلقائياً عند إدخال تاريخ التعيين، أو يُدخل يدوياً للاشتراك المتقطع/غير المتصل.</small>
+            <div class="pension-box hidden" id="pension-result-card">
+                <h3>الراتب التقاعدي المتوقع (حسب مسودة 2026)</h3>
+                <p>بناءً على راتبك الخاضع للضمان واشتراكك، الراتب الصافي المقدر هو:</p>
+
+                <div class="pension-amount" id="estimated-pension-value">0.00 دينار أردني شهرياً</div>
+
+                <div class="chart-wrapper">
+                    <canvas id="pension-chart"></canvas>
+                </div>
+
+                <button type="button" id="toggle-details-btn" class="toggle-details-btn">عرض تفاصيل الحسبة</button>
+
+                <div id="calculation-details" class="details-expanded hidden"></div>
+
+                <p class="pension-details" id="pension-footnote"></p>
             </div>
 
-            <!-- متوسط الراتب الشهري الخاضع للاقتطاع -->
-            <div class="form-group">
-                <label for="avg-salary" class="form-label">متوسط الراتب الشهري الخاضع للاقتطاع (بالدينار):</label>
-                <input type="number" id="avg-salary" class="form-control" placeholder="مثال: 600" min="0" max="50000" step="0.01">
+            <div class="timeline-card hidden" id="timeline-card">
+                <h3>التنبؤ الزمني للسنوات القادمة (محاكاة تأجيل التقاعد)</h3>
+                <p id="timeline-narrative" class="timeline-narrative"></p>
+
+                <div class="line-chart-wrapper">
+                    <canvas id="timeline-chart"></canvas>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="timeline-table">
+                        <thead>
+                            <tr>
+                                <th>السنة</th>
+                                <th>العمر</th>
+                                <th>الاشتراكات</th>
+                                <th>قانون 2014</th>
+                                <th>المسودة</th>
+                                <th>خصم المبكر</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timeline-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="lump-sum-box" id="lump-sum-card">
+                <h3>تعويض الدفعة الواحدة (في حال عدم استيفاء شروط التقاعد)</h3>
+                <p>إذا لم تتحقق شروط التقاعد المذكورة أعلاه، ورغبت بتصفية حقوقك وسحب الرصيد كدفعة واحدة، فإن المبلغ التقديري المستحق هو:</p>
+                <div class="lump-sum-amount" id="lump-sum-value">0.00 دينار أردني</div>
+                <p class="lump-sum-details" id="lump-sum-details"></p>
+            </div>
+
+            <div class="action-buttons">
+                <button type="button" id="whatsapp-share-btn" class="share-wa-btn">
+                    <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> شارك نتيجتك وحالتك التقاعدية عبر واتساب
+                </button>
+                <button type="button" id="pdf-print-btn" class="print-btn">
+                    <i class="fa-solid fa-print"></i> طباعة أو حفظ التقرير بصيغة PDF
+                </button>
             </div>
         </div>
+    </main>
 
-        <!-- المهن الخطرة -->
-        <div class="checkbox-card">
-            <input type="checkbox" id="is-hazardous">
-            <label for="is-hazardous">أعمل في مهنة من المهن الخطرة المعتمدة</label>
-        </div>
-
-        <button type="submit" id="submit-btn" class="btn-primary">استخراج التقرير الشامل</button>
-    </form>
-
-    <!-- منطقة النتائج -->
-    <section id="results-section" class="results-container hidden" aria-live="polite">
-        <div id="summary-banner" class="summary-banner"></div>
-        <div id="predictive-summary-box" class="predictive-box"></div>
-
-        <div class="comparison-grid">
-            <div class="law-column draft-column">
-                <h2 class="column-title">وفقاً لمسودة التعديلات المقترحة</h2>
-                <div id="draft-cards"></div>
-            </div>
-
-            <div class="law-column current-column">
-                <h2 class="column-title">وفقاً للقانون الساري (2014)</h2>
-                <div id="current-cards"></div>
-            </div>
-        </div>
-
-        <div id="pension-result-card" class="pension-card hidden">
-            <h2 class="card-heading">الراتب التقاعدي المتوقع (حسب مسودة 2026)</h2>
-            <p class="card-subtext">بناءً على راتبك الخاضع للضمان واشتراكك، الراتب الصافي المقدر هو:</p>
-            <div id="estimated-pension-value" class="pension-amount"></div>
-
-            <div class="chart-wrapper">
-                <canvas id="pension-chart"></canvas>
-            </div>
-
-            <button type="button" id="toggle-details-btn" class="btn-secondary">عرض تفاصيل الحسبة</button>
-            <div id="calculation-details" class="details-panel hidden"></div>
-            <p id="pension-footnote" class="footnote-text"></p>
-        </div>
-
-        <div id="timeline-card" class="timeline-card hidden">
-            <h2 class="card-heading">التنبؤ الزمني للسنوات القادمة (محاكاة تأجيل التقاعد)</h2>
-            <p id="timeline-narrative" class="timeline-narrative"></p>
-
-            <div class="line-chart-wrapper">
-                <canvas id="timeline-chart"></canvas>
-            </div>
-
-            <div class="table-responsive">
-                <table class="timeline-table">
-                    <thead>
-                        <tr>
-                            <th>السنة</th>
-                            <th>العمر</th>
-                            <th>الاشتراكات</th>
-                            <th>قانون 2014</th>
-                            <th>المسودة</th>
-                            <th>خصم المبكر</th>
-                        </tr>
-                    </thead>
-                    <tbody id="timeline-tbody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div id="lump-sum-card" class="lump-sum-card">
-            <h2 class="card-heading">تعويض الدفعة الواحدة (في حال عدم استيفاء شروط التقاعد)</h2>
-            <p class="card-subtext">إذا لم تتحقق شروط التقاعد المذكورة أعلاه، ورغبت بتصفية حقوقك وسحب الرصيد كدفعة واحدة، فإن المبلغ التقديري المستحق هو:</p>
-            <div id="lump-sum-value" class="lump-sum-amount"></div>
-            <p id="lump-sum-details" class="lump-sum-details"></p>
-        </div>
-
-        <div class="action-buttons">
-            <button type="button" id="whatsapp-share-btn" class="btn-whatsapp">
-                شارك نتيجتك وحالتك التقاعدية عبر واتساب
-            </button>
-            <button type="button" id="pdf-print-btn" class="btn-pdf">
-                🖨️ طباعة أو حفظ التقرير بصيغة PDF
-            </button>
-        </div>
-    </section>
-
-    <section class="faq-section">
-        <h2 class="section-title">أسئلة شائعة وتفاصيل التعديلات المقترحة</h2>
-
-        <div class="faq-item">
-            <button type="button" class="faq-question">
+    <div class="faq-accordion">
+        <h2>أسئلة شائعة وتفاصيل التعديلات المقترحة</h2>
+        <div class="accordion-item">
+            <button type="button" class="accordion-btn">
                 <span>ما هو التغيير الذي سيحدث إذا طبقت تعديلات لجنة العمل؟</span>
-                <span class="faq-icon">⌄</span>
+                <i class="fa-solid fa-chevron-down accordion-icon"></i>
             </button>
-            <div class="faq-answer">
+            <div class="accordion-content">
                 <p>تعتمد صيغة لجنة العمل (المسودة المقترحة) تدرجاً في سن التقاعد والخصم المبكر بعد نهاية عام 2027، مع الإبقاء على استثناء انتقالي لمن يبلغ 40 عاماً أو يكمل 180 اشتراكاً بنهاية 2027، ورفع الحد الأدنى للراتب التقاعدي إلى 220 ديناراً، وفرض اقتطاعات تصاعدية للتكافل والاستدامة على الرواتب التقاعدية التي تتجاوز 3,000 دينار.</p>
             </div>
         </div>
-
-        <div class="faq-item">
-            <button type="button" class="faq-question">
+        <div class="accordion-item">
+            <button type="button" class="accordion-btn">
                 <span>ما هي شروط التقاعد المبكر للذكور والإناث؟</span>
-                <span class="faq-icon">⌄</span>
+                <i class="fa-solid fa-chevron-down accordion-icon"></i>
             </button>
-            <div class="faq-answer">
+            <div class="accordion-content">
                 <p>يُشترط للتقاعد المبكر بلوغ السن المقررة واستيفاء عدد الاشتراكات المطلوب وفق النظام المنطبق (الاستثناء الانتقالي، أو التدرج الجديد بعد 2027، أو قانون 2014 الساري)، مع تطبيق خصم مبكر على التقاعد المبكر غير المستثنى بعد بدء سريان القواعد الجديدة، ويتناقص هذا الخصم مع الاقتراب من سن الشيخوخة ويصبح 0% عند بلوغ سن الشيخوخة.</p>
             </div>
         </div>
-
-        <div class="faq-item">
-            <button type="button" class="faq-question">
+        <div class="accordion-item">
+            <button type="button" class="accordion-btn">
                 <span>كيف تتأثر شروط تقاعد الشيخوخة الوجوبي؟</span>
-                <span class="faq-icon">⌄</span>
+                <i class="fa-solid fa-chevron-down accordion-icon"></i>
             </button>
-            <div class="faq-answer">
+            <div class="accordion-content">
                 <p>يستحق المشترك تقاعد الشيخوخة الوجوبي عند بلوغ سن الشيخوخة المقررة واستيفاء 180 اشتراكاً على الأقل (منها 120 اشتراكاً فعلياً)، وعند بلوغ سن الشيخوخة ينعدم خصم التقاعد المبكر ويُحتسب الراتب وفق قواعد الشيخوخة والحد الأدنى واقتطاع التكافل والاستدامة إن وُجد.</p>
             </div>
         </div>
-
-        <div class="faq-item">
-            <button type="button" class="faq-question">
+        <div class="accordion-item">
+            <button type="button" class="accordion-btn">
                 <span>متى أستحق تعويض الدفعة الواحدة وكيف يُحسب؟</span>
-                <span class="faq-icon">⌄</span>
+                <i class="fa-solid fa-chevron-down accordion-icon"></i>
             </button>
-            <div class="faq-answer">
+            <div class="accordion-content">
                 <p>يُحتسب تعويض الدفعة الواحدة كتقدير استرشادي في حال عدم استيفاء شروط استحقاق راتب التقاعد أو الرغبة في معرفة الرصيد التقديري لتصفية الحقوق بناءً على متوسط الراتب وعدد الاشتراكات.</p>
             </div>
         </div>
-
-        <div class="faq-item">
-            <button type="button" class="faq-question">
+        <div class="accordion-item">
+            <button type="button" class="accordion-btn">
                 <span>هل تعتمد هذه الحاسبة على القانون القديم أم الجديد؟</span>
-                <span class="faq-icon">⌄</span>
+                <i class="fa-solid fa-chevron-down accordion-icon"></i>
             </button>
-            <div class="faq-answer">
+            <div class="accordion-content">
                 <p>تعمل الحاسبة بمحرك مزدوج يقارن في آنٍ واحد بين أحكام القانون الساري لعام 2014 وبين مسودة التعديلات المقترحة لعام 2026، لتمكينك من رؤية الفروقات في الشروط والراتب التقديري والتنبؤ الزمني.</p>
             </div>
         </div>
-    </section>
+    </div>
 
-    <footer class="app-footer">
-        <p>© 2026 جميع الحقوق محفوظة - تم التطوير والبرمجة بواسطة نورالدين السوالمه</p>
-        <p class="version-tag">Version: v3.7.0</p>
+    <footer class="copyright-footer">
+        <p>&copy; 2026 جميع الحقوق محفوظة - تم التطوير والبرمجة بواسطة نورالدين السوالمه</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; direction: ltr;">Version: <span style="font-weight: bold;">v3.7.0</span></p>
         <div class="social-links">
-            <a href="mailto:nourenzi@example.com" aria-label="البريد الإلكتروني">✉️</a>
-            <a href="https://github.com/nourenzi" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+            <a href="https://www.linkedin.com/in/nour-eddin-alsawalmeh-91801255/" target="_blank" rel="noopener noreferrer" title="تواصل معي على لينكد إن"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="https://github.com/NourEnzi" target="_blank" rel="noopener noreferrer" title="حسابي ومشاريعي على جيت هب"><i class="fa-brands fa-github"></i></a>
+            <a href="mailto:NOUR.AL3NEZI@HOTMAIL.COM" title="راسلني عبر البريد الإلكتروني"><i class="fa-solid fa-envelope"></i></a>
         </div>
     </footer>
-</div>
 
-<script src="script.js"></script>
-<script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('sw.js').catch(() => {});
-        });
-    }
-</script>
+    <div class="floating-action-menu">
+        <button type="button" id="dark-mode-toggle" class="floating-btn dark-mode-float" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <button type="button" id="installAppBtn" class="floating-btn install-float" title="تنزيل الحاسبة كتطبيق" aria-label="تنزيل الحاسبة كتطبيق">
+            <i class="fa-solid fa-download"></i>
+        </button>
+
+        <a id="floating-wa-btn" href="https://api.whatsapp.com/send?text=%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9%20%D9%85%D9%85%D8%AA%D8%A7%D8%B2%D8%A9%20%D9%88%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A%D8%A9%20%D9%84%D9%84%D8%B6%D9%85%D8%A7%D9%86%20%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A%20%D8%A7%D9%84%D8%A3%D8%B1%D8%AF%D9%86%D9%8A%D8%8C%20%D8%AA%D8%AD%D8%B3%D8%A8%20%D9%84%D9%83%20%D9%85%D8%AA%D9%89%20%D8%AA%D8%AA%D9%82%D8%A7%D8%B9%D8%AF%20%D9%88%D8%AA%D9%82%D8%A7%D8%B1%D9%86%20%D8%A8%D9%8A%D9%86%20%D9%82%D8%A7%D9%86%D9%88%D9%86%202014%20%D9%88%D9%85%D8%B3%D9%88%D8%AF%D8%A9%20%D8%A7%D9%84%D8%AA%D8%B9%D8%AF%D9%8A%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9.%20%D8%AC%D8%B1%D8%A8%D9%87%D8%A7%20%D9%85%D9%86%20%D9%87%D9%86%D8%A7%3A%0Ahttps%3A%2F%2Fnourenzi.github.io%2Fpension%2F" class="floating-btn wa-float" target="_blank" rel="noopener noreferrer" title="شارك الحاسبة عبر واتساب" aria-label="شارك الحاسبة عبر واتساب">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
