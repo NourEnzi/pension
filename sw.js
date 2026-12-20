@@ -1,7 +1,11 @@
-// تحديد اسم لنسخة الذاكرة المؤقتة (تم التحديث إلى v3.7.0)
-const CACHE_NAME = 'national-calculator-v3.7.0';
+// ==========================================================================
+// حاسبة التقاعد الأردنية - Service Worker (Network First + Version Cache)
+// ==========================================================================
 
-// قائمة الملفات التي نريد حفظها في ذاكرة هاتف المستخدم لتعمل بدون إنترنت
+const APP_VERSION = 'v3.7.0';
+const CACHE_NAME = `national-calculator-${APP_VERSION}`;
+
+// قائمة الملفات الأساسية التي تُحفظ للعمل دون اتصال
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -15,46 +19,83 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('تم خزن ملفات الحاسبة بنجاح في الهاتف - الإصدار:', CACHE_NAME);
-        return cache.addAll(ASSETS_TO_CACHE);
-      })
-  );
-});
-
-// الحدث الثاني: التفعيل (Activate) - تنظيف الكاش القديم
-self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
-
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('تم مسح الكاش القديم:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS_TO_CACHE);
     })
   );
 });
 
-// الحدث الثالث: الجلب (Fetch) - استراتيجية "الشبكة أولاً" (Network First)
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    fetch(event.request)
-      .then((networkResponse) => {
-        // إذا كان هناك إنترنت وتم جلب الملف بنجاح من جيت هب، نحدث الكاش بالنسخة الجديدة
-        return caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, networkResponse.clone());
-          return networkResponse;
+// الحدث الثاني: التفعيل (Activate) - تنظيف الكاش القديم وإخطار العملاء بالتحديث
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cacheNames = await caches.keys();
+      await Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
+          }
+          return Promise.resolve();
+        })
+      );
+
+      await self.clients.claim();
+
+      const clientList = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true
+      });
+
+      for (const client of clientList) {
+        client.postMessage({
+          type: 'SW_UPDATED',
+          version: APP_VERSION,
+          cacheName: CACHE_NAME
         });
+      }
+    })()
+  );
+});
+
+// الحدث الثالث: الجلب (Fetch) - استراتيجية "الشبكة أولاً" مع تجاوز كاش HTTP الوسيط
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') {
+    return;
+  }
+
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request, { cache: 'no-store' })
+      .then((networkResponse) => {
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          networkResponse.type === 'basic'
+        ) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
       })
-      .catch(() => {
-        // إذا لم يكن هناك إنترنت، نجلب الملف من الذاكرة المخبأة (الكاش)
-        return caches.match(event.request);
+      .catch(async () => {
+        const cachedResponse = await caches.match(event.request);
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return new Response('غير متاح دون اتصال', {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers({ 'Content-Type': 'text/plain; charset=utf-8' })
+        });
       })
   );
 });

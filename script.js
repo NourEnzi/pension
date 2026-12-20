@@ -267,23 +267,31 @@ function updateContributionFieldState() {
 }
 
 function togglePensionDetails() {
-    const expandedDiv = document.getElementById("pensionDetailsExpanded") || document.getElementById("calculation-details");
-    const toggleBtn = document.getElementById("toggleDetailsBtn") || document.getElementById("toggle-details-btn");
+    const expandedDiv =
+        document.getElementById("pensionDetailsExpanded") ||
+        document.getElementById("calculation-details") ||
+        document.querySelector(".details-expanded");
+    const toggleBtn =
+        document.getElementById("toggleDetailsBtn") ||
+        document.getElementById("toggle-details-btn") ||
+        document.querySelector(".toggle-details-btn");
     if (!expandedDiv || !toggleBtn) return;
 
-    const isClassBased = expandedDiv.classList.contains("details-panel") || expandedDiv.id === "calculation-details";
-    if (isClassBased) {
-        expandedDiv.classList.toggle("hidden");
-        const isHidden = expandedDiv.classList.contains("hidden");
-        toggleBtn.textContent = isHidden ? "عرض تفاصيل الحسبة" : "إخفاء تفاصيل الحسبة";
+    const currentlyHidden =
+        expandedDiv.classList.contains("hidden") ||
+        expandedDiv.style.display === "none" ||
+        window.getComputedStyle(expandedDiv).display === "none";
+
+    if (currentlyHidden) {
+        expandedDiv.classList.remove("hidden");
+        expandedDiv.style.display = "block";
+        toggleBtn.innerText = "إخفاء تفاصيل الحسبة";
+        toggleBtn.textContent = "إخفاء تفاصيل الحسبة";
     } else {
-        if (expandedDiv.style.display === "none" || expandedDiv.style.display === "") {
-            expandedDiv.style.display = "block";
-            toggleBtn.innerText = "إخفاء تفاصيل الحسبة";
-        } else {
-            expandedDiv.style.display = "none";
-            toggleBtn.innerText = "عرض تفاصيل الحسبة";
-        }
+        expandedDiv.classList.add("hidden");
+        expandedDiv.style.display = "none";
+        toggleBtn.innerText = "عرض تفاصيل الحسبة";
+        toggleBtn.textContent = "عرض تفاصيل الحسبة";
     }
 }
 
@@ -295,6 +303,12 @@ function getInputs() {
     const rawCont = (document.getElementById("expectedCont") || document.getElementById("total-contributions"))?.value;
     const parsedCont = rawCont === "" || rawCont === undefined ? NaN : parseInt(rawCont, 10);
 
+    const rawEnd2027 = document.getElementById("end-2027-contributions")?.value;
+    const manualEnd2027Cont =
+        rawEnd2027 === "" || rawEnd2027 === undefined || rawEnd2027 === null
+            ? null
+            : parseInt(rawEnd2027, 10);
+
     return {
         gender: document.getElementById("gender")?.value || "male",
         birthYear: (document.getElementById("birthYear") || document.getElementById("birth-year"))?.value || "",
@@ -303,6 +317,7 @@ function getInputs() {
         appMonth: (document.getElementById("appointmentMonth") || document.getElementById("app-month"))?.value || "",
         targetInput: parseInt((document.getElementById("targetInput") || document.getElementById("target-age-or-year"))?.value, 10),
         cont: parsedCont,
+        manualEnd2027Cont,
         salary: parseFloat((document.getElementById("avgSalary") || document.getElementById("avg-salary"))?.value) || 0,
         isHazardous: Boolean(document.getElementById("isHazardous")?.checked || document.getElementById("is-hazardous")?.checked)
     };
@@ -311,6 +326,11 @@ function getInputs() {
 function validateInputs(inputs) {
     if (!inputs.birthYear || isNaN(inputs.targetInput) || isNaN(inputs.cont) || inputs.salary < 0 || inputs.cont < 0) {
         alert("عذراً، يرجى تعبئة الحقول الأساسية وتجنب القيم السالبة في الراتب أو الاشتراكات.");
+        return false;
+    }
+
+    if (inputs.manualEnd2027Cont !== null && (isNaN(inputs.manualEnd2027Cont) || inputs.manualEnd2027Cont < 0)) {
+        alert("يرجى إدخال قيمة صحيحة وغير سالبة لرصيد الاشتراكات المتوقع بنهاية 2027.");
         return false;
     }
 
@@ -400,14 +420,24 @@ function getDraftMandatoryAge(gender, birthYear, refYear) {
     return Math.min(maxAge, graduatedAge);
 }
 
-function evaluateExemptionStatus(gender, bY, currentRefYear, totalCont, hasConnectedApp = false) {
+function evaluateExemptionStatus(gender, bY, currentRefYear, totalCont, hasConnectedApp = false, manualEnd2027Cont = null) {
     const profile = LAW_PROFILES.draft2026Committee;
     const ageBy2027 = TRANSITION_END_YEAR - bY;
 
     let estimatedContBy2027 = totalCont;
     let isConservativeEstimate = false;
+    let isManualInput = false;
+    let isCappedByTotal = false;
 
-    if (totalCont <= 0) {
+    if (manualEnd2027Cont !== null && !isNaN(manualEnd2027Cont) && manualEnd2027Cont >= 0) {
+        isManualInput = true;
+        if (totalCont > 0 && manualEnd2027Cont > totalCont) {
+            estimatedContBy2027 = totalCont;
+            isCappedByTotal = true;
+        } else {
+            estimatedContBy2027 = Math.round(manualEnd2027Cont);
+        }
+    } else if (totalCont <= 0) {
         estimatedContBy2027 = 0;
     } else if (currentRefYear <= TRANSITION_END_YEAR) {
         estimatedContBy2027 = totalCont;
@@ -429,17 +459,22 @@ function evaluateExemptionStatus(gender, bY, currentRefYear, totalCont, hasConne
     const isExemptByCont = estimatedContBy2027 >= profile.exemptMonthsBy2027;
     const isExempt = isExemptByAge || isExemptByCont;
 
-    const estLabel = isConservativeEstimate
-        ? `${estimatedContBy2027} شهراً - تقدير متحفظ لعدم وجود تاريخ تعيين متصل`
-        : `${estimatedContBy2027} شهراً`;
+    let estLabel = `${estimatedContBy2027} شهراً`;
+    if (isManualInput) {
+        estLabel = isCappedByTotal
+            ? `${estimatedContBy2027} شهراً - مدخل يدوياً وتم ضبطه لعدم تجاوز الرصيد الإجمالي (${totalCont})`
+            : `${estimatedContBy2027} شهراً - مدخل يدوياً لنهاية 2027`;
+    } else if (isConservativeEstimate) {
+        estLabel = `${estimatedContBy2027} شهراً - تقدير متحفظ لعدم وجود تاريخ تعيين متصل`;
+    }
 
-    let reason = `خاضع للشروط الجديدة بعد الفترة الانتقالية، والاشتراكات المقدرة بنهاية 2027 هي ${estLabel}`;
+    let reason = `خاضع للشروط الجديدة بعد الفترة الانتقالية، والاشتراكات المعتمدة بنهاية 2027 هي ${estLabel}`;
     if (isExemptByAge && isExemptByCont) {
-        reason = `مستثنى لبلوغ سن ${ageBy2027} بنهاية 2027 واستيفاء الاشتراكات المقدرة بنهاية 2027 البالغة ${estLabel}`;
+        reason = `مستثنى لبلوغ سن ${ageBy2027} بنهاية 2027 واستيفاء اشتراكات نهاية 2027 البالغة ${estLabel}`;
     } else if (isExemptByAge) {
-        reason = `مستثنى لأن العمر بنهاية 2027 يبلغ ${ageBy2027} عاماً والحد 40 عاماً، والاشتراكات المقدرة بنهاية 2027 هي ${estLabel}`;
+        reason = `مستثنى لأن العمر بنهاية 2027 يبلغ ${ageBy2027} عاماً والحد 40 عاماً، واشتراكات نهاية 2027 هي ${estLabel}`;
     } else if (isExemptByCont) {
-        reason = `مستثنى لأن الاشتراكات المقدرة بنهاية 2027 تبلغ ${estLabel} والحد 180 شهراً`;
+        reason = `مستثنى لأن اشتراكات نهاية 2027 تبلغ ${estLabel} والحد 180 شهراً`;
     }
 
     return {
@@ -449,6 +484,7 @@ function evaluateExemptionStatus(gender, bY, currentRefYear, totalCont, hasConne
         ageBy2027,
         estimatedContBy2027,
         isConservativeEstimate,
+        isManualInput,
         reason
     };
 }
@@ -506,7 +542,7 @@ function calculateSolidarityDeduction(grossPension) {
     return { deduction, breakdown };
 }
 
-function calculatePensionForScenario(scenarioKey, gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, hasConnectedApp = false) {
+function calculatePensionForScenario(scenarioKey, gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, hasConnectedApp = false, manualEnd2027Cont = null) {
     if (salary <= 0 || cont <= 0) {
         return null;
     }
@@ -556,7 +592,7 @@ function calculatePensionForScenario(scenarioKey, gender, bY, currentAge, curren
     }
 
     const pDraft = LAW_PROFILES.draft2026Committee;
-    const exemption = evaluateExemptionStatus(gender, bY, currentRefYear, cont, hasConnectedApp);
+    const exemption = evaluateExemptionStatus(gender, bY, currentRefYear, cont, hasConnectedApp, manualEnd2027Cont);
     const draftMandAge = getDraftMandatoryAge(gender, bY, currentRefYear);
     const split = splitContributionsBy2028(cont, bY, currentRefYear);
 
@@ -617,12 +653,12 @@ function calculateLumpSum(salary, cont) {
 }
 
 function buildForecastTimeline(validInputs) {
-    const { gender, bY, currentRefYear, cont, salary, isHazardous, appYear, appMonth } = validInputs;
+    const { gender, bY, currentRefYear, cont, salary, isHazardous, appYear, appMonth, manualEnd2027Cont } = validInputs;
     const hasConnectedApp = Boolean(appYear && appMonth);
     const draftMandAge = getDraftMandatoryAge(gender, bY, currentRefYear);
     const baseAgeAtRef = currentRefYear - bY;
 
-    const steps = [0, 2, 4, 6, 8, 10];
+    const steps = Array.from({ length: 11 }, (_, idx) => idx);
     const timeline = [];
     let prevDiscountPct = null;
 
@@ -633,8 +669,8 @@ function buildForecastTimeline(validInputs) {
 
         if (simAge > 80) return;
 
-        const p2014 = calculatePensionForScenario("law2014", gender, bY, simAge, simYear, simCont, salary, isHazardous, hasConnectedApp);
-        const pDraft = calculatePensionForScenario("draft2026Committee", gender, bY, simAge, simYear, simCont, salary, isHazardous, hasConnectedApp);
+        const p2014 = calculatePensionForScenario("law2014", gender, bY, simAge, simYear, simCont, salary, isHazardous, hasConnectedApp, manualEnd2027Cont);
+        const pDraft = calculatePensionForScenario("draft2026Committee", gender, bY, simAge, simYear, simCont, salary, isHazardous, hasConnectedApp, manualEnd2027Cont);
 
         let discountPctDraft = pDraft ? Number((pDraft.earlyDiscountRate * 100).toFixed(1)) : 0;
 
@@ -663,13 +699,13 @@ function isMaleGender(gender) {
 }
 
 function processRulesAndMath(validInputs) {
-    const { gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, appYear, appMonth } = validInputs;
+    const { gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, appYear, appMonth, manualEnd2027Cont } = validInputs;
     const hasConnectedApp = Boolean(appYear && appMonth);
     const p2014 = LAW_PROFILES.law2014;
     const pDraft = LAW_PROFILES.draft2026Committee;
     const male = isMaleGender(gender);
 
-    const exemption = evaluateExemptionStatus(gender, bY, currentRefYear, cont, hasConnectedApp);
+    const exemption = evaluateExemptionStatus(gender, bY, currentRefYear, cont, hasConnectedApp, manualEnd2027Cont);
 
     const oldRules = {
         earlyGenCont: male ? p2014.earlyMaleCont : p2014.earlyFemaleCont,
@@ -692,8 +728,8 @@ function processRulesAndMath(validInputs) {
         mandatoryAge: getDraftMandatoryAge(gender, bY, currentRefYear)
     };
 
-    const pension2014 = calculatePensionForScenario("law2014", gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, hasConnectedApp);
-    const pensionData = calculatePensionForScenario("draft2026Committee", gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, hasConnectedApp);
+    const pension2014 = calculatePensionForScenario("law2014", gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, hasConnectedApp, manualEnd2027Cont);
+    const pensionData = calculatePensionForScenario("draft2026Committee", gender, bY, currentAge, currentRefYear, cont, salary, isHazardous, hasConnectedApp, manualEnd2027Cont);
     const lumpSumData = calculateLumpSum(salary, cont);
     const forecastTimeline = buildForecastTimeline(validInputs);
 
@@ -916,9 +952,15 @@ function buildStatusCardHTML(title, isMet, ageReq, contReq, hasDiscount = false,
 function renderPensionCard(pensionData, pension2014, isHazardous, cont, currentAge, newMandatoryAge, salary) {
     const card = document.getElementById("pensionCalcBox") || document.getElementById("pension-result-card");
     const valueEl = document.getElementById("pensionResult") || document.getElementById("estimated-pension-value");
-    const detailsEl = document.getElementById("pensionDetailsExpanded") || document.getElementById("calculation-details");
+    const detailsEl =
+        document.getElementById("pensionDetailsExpanded") ||
+        document.getElementById("calculation-details") ||
+        document.querySelector(".details-expanded");
     const footnoteEl = document.getElementById("pensionDetails") || document.getElementById("pension-footnote");
-    const toggleBtn = document.getElementById("toggleDetailsBtn") || document.getElementById("toggle-details-btn");
+    const toggleBtn =
+        document.getElementById("toggleDetailsBtn") ||
+        document.getElementById("toggle-details-btn") ||
+        document.querySelector(".toggle-details-btn");
 
     let zeroNoticeEl = document.getElementById("zero-cont-pension-notice");
     if (!zeroNoticeEl && card && card.parentNode) {
@@ -1017,6 +1059,7 @@ function renderPensionCard(pensionData, pension2014, isHazardous, cont, currentA
     }
     if (toggleBtn) {
         toggleBtn.innerText = "عرض تفاصيل الحسبة";
+        toggleBtn.textContent = "عرض تفاصيل الحسبة";
     }
 
     if (footnoteEl) {
@@ -1345,8 +1388,22 @@ function setupInstallPrompt() {
 
 function setupServiceWorker() {
     if ("serviceWorker" in navigator) {
+        let hasReloadedForUpdate = false;
+
+        navigator.serviceWorker.addEventListener("message", (event) => {
+            if (event.data && event.data.type === "SW_UPDATED" && !hasReloadedForUpdate) {
+                hasReloadedForUpdate = true;
+                window.location.reload();
+            }
+        });
+
         window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./sw.js").catch((error) => console.log("فشل تسجيل عامل الخدمة:", error));
+            navigator.serviceWorker
+                .register(`./sw.js?v=${APP_VERSION}`)
+                .then((registration) => {
+                    registration.update().catch(() => {});
+                })
+                .catch((error) => console.log("فشل تسجيل عامل الخدمة:", error));
         });
     }
 }
