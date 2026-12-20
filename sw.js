@@ -1,5 +1,5 @@
-// تحديد اسم لنسخة الذاكرة المؤقتة (تم التحديث إلى v3.6.2)
-const CACHE_NAME = 'national-calculator-v3.6.2';
+// تحديد اسم لنسخة الذاكرة المؤقتة (تم التحديث إلى v3.7.0)
+const CACHE_NAME = 'national-calculator-v3.7.0';
 
 // قائمة الملفات التي نريد حفظها في ذاكرة هاتف المستخدم لتعمل بدون إنترنت
 const ASSETS_TO_CACHE = [
@@ -26,7 +26,7 @@ self.addEventListener('install', (event) => {
 // الحدث الثاني: التفعيل (Activate) - تنظيف الكاش القديم
 self.addEventListener('activate', (event) => {
   event.waitUntil(clients.claim());
-  
+
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
